@@ -17,8 +17,8 @@ export default function Scan({onDone,onBack,capturePhoto=true}:{onDone:(c:Captur
     let stream:MediaStream|undefined,pose:Awaited<ReturnType<typeof createPose>>|undefined,frame=0;
     const close=()=>{cancelAnimationFrame(frame);stream?.getTracks().forEach(t=>t.stop());pose?.close();pose=undefined;};release.current=close;
     function failed(message:string){close();if(g!==generation.current)return;setError(message);setBusy(false);}
-    try {stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:720},height:{ideal:1280}},audio:false});
-      if(g!==generation.current||!video.current){close();return;}const v=video.current;v.srcObject=stream;await v.play();setLine('Preparing the body check…');
+    try {if(!video.current){close();return;}stream=await openCamera(video.current);
+      if(g!==generation.current||!video.current){close();return;}const v=video.current;setLine('Preparing the body check…');
       const {FilesetResolver}=await import('@mediapipe/tasks-vision'); const files=await FilesetResolver.forVisionTasks('/mediapipe');
       if(g!==generation.current){close();return;}pose=await createPose(files);if(g!==generation.current){close();return;}
       const turn=new TurnTracker(),samples:TurnSample[]=[];let photo='',luma:number|null=null,last=-1,frames=0;const deadline=performance.now()+120_000;
@@ -71,6 +71,22 @@ export default function Scan({onDone,onBack,capturePhoto=true}:{onDone:(c:Captur
       <div className={styles.dock}><button type="button" className={styles.primary} onClick={()=>void start()}>Open the camera</button></div>
     </>}
   </main>;
+}
+/**
+ * Ask in landscape numbers even on an upright phone: phones only have landscape presets and rotate the picture to
+ * match how they are held, so this gives the full-height portrait view. Asking for 720x1280 returns a 16:9 picture
+ * that only covers a narrow band, so the shopper has to stand far back. If an upright phone still gives a wide
+ * picture, try the portrait numbers once and keep whichever is upright.
+ */
+async function openCamera(v:HTMLVideoElement):Promise<MediaStream>{
+  const ask=(w:number,h:number)=>navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:w},height:{ideal:h}},audio:false});
+  const attach=async(s:MediaStream)=>{v.srcObject=s;await v.play();if(!v.videoWidth)await new Promise<void>(r=>{const t=setTimeout(r,2500);v.addEventListener('resize',()=>{clearTimeout(t);r();},{once:true});});return s;};
+  const first=await attach(await ask(1280,720));
+  const upright=window.innerHeight>window.innerWidth&&window.matchMedia('(pointer: coarse)').matches;
+  if(!upright||v.videoHeight>=v.videoWidth)return first;
+  first.getTracks().forEach(t=>t.stop());
+  try{const second=await attach(await ask(720,1280));if(v.videoHeight>v.videoWidth)return second;second.getTracks().forEach(t=>t.stop());}catch{/* fall back to the wide picture */}
+  return attach(await ask(1280,720));
 }
 function snapshot(v:HTMLVideoElement){const c=document.createElement('canvas');c.width=768;c.height=1152;const ctx=c.getContext('2d');if(!ctx)return '';const s=Math.max(c.width/v.videoWidth,c.height/v.videoHeight);ctx.drawImage(v,(c.width-v.videoWidth*s)/2,(c.height-v.videoHeight*s)/2,v.videoWidth*s,v.videoHeight*s);return c.toDataURL('image/jpeg',0.75);}
 async function createPose(files:Awaited<ReturnType<(typeof import('@mediapipe/tasks-vision'))['FilesetResolver']['forVisionTasks']>>){const {PoseLandmarker}=await import('@mediapipe/tasks-vision');const opts=(delegate:'GPU'|'CPU')=>({baseOptions:{modelAssetPath:'/mediapipe/pose_landmarker_lite.task',delegate},runningMode:'VIDEO' as const,numPoses:2,outputSegmentationMasks:true});try{return await PoseLandmarker.createFromOptions(files,opts('GPU'));}catch{return PoseLandmarker.createFromOptions(files,opts('CPU'));}}
