@@ -1,0 +1,36 @@
+{
+  "name": "fitcheck",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build --webpack",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test:browser": "python3 scripts/test-passport-browser.py",
+    "test:tour": "python3 scripts/test-passport-browser.py --controlled-turn",
+    "test": "python3 scripts/with-pg-fixture.py vitest run lib components && node --test workers/maintenance/maintenance.test.mjs"
+  },
+  "dependencies": {
+    "@mediapipe/tasks-vision": "0.10.17",
+    "@tensorflow-models/coco-ssd": "^2.2.3",
+    "@tensorflow/tfjs": "^4.22.0",
+    "firebase": "12.19.0",
+    "next": "latest",
+    "postgres": "3.4.8",
+    "react": "latest",
+    "react-dom": "latest",
+    "sharp": "0.35.5"
+  },
+  "devDependencies": {
+    "@types/node": "latest",
+    "@types/react": "latest",
+    "@types/react-dom": "latest",
+    "eslint": "latest",
+    "eslint-config-next": "latest",
+    "typescript": "latest",
+    "vitest": "^5.0.5"
+  },
+  "packageManager": "npm@10.9.2"
+}

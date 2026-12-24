@@ -1,0 +1,12 @@
+/* Summary list from collect/app/globals.css (.summary). */
+.report { display: grid; gap: var(--s3); }
+.eyebrow { font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.report dl { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); }
+.report dl div { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s4); padding: 15px var(--s4); }
+.report dl div + div { border-top: 1px solid var(--line); }
+.report dt { color: var(--ink-2); }
+.report dt small { display: block; font-size: 13px; color: var(--muted); }
+.report dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
+.report p { font-size: 14px; color: var(--muted); }
+.example dl { border-style: dashed; border-color: var(--line-strong); }
+.badge { display: inline-flex; align-items: center; gap: 6px; justify-self: start; height: 28px; padding: 0 10px; border-radius: 99px; background: var(--warn-soft); color: var(--warn); font-size: 12.5px; font-weight: 700; letter-spacing: 0.06em; }

@@ -1,0 +1,5 @@
+.hero { display: grid; gap: var(--s4); padding: max(var(--s6), 4vh) 0 var(--s3); }
+.hero h1 { font-size: clamp(32px, 9vw, 40px); line-height: 1.08; letter-spacing: -0.03em; }
+.lede { font-size: 16px; color: var(--muted) !important; max-width: 46ch; }
+.chips { display: flex; flex-wrap: wrap; gap: var(--s2); padding: 0; margin: 0; list-style: none; }
+.chips li { font-size: 14px; padding: 6px 12px; border-radius: 99px; background: var(--chip); color: var(--ink-2); }

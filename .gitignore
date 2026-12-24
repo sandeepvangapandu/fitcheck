@@ -1,0 +1,75 @@
+# ALLOWLIST. This folder also holds private research data, models, recordings and
+# other apps. Only the Fitcheck pilot app below is committed (the GitHub repo is public).
+# To publish a new top-level path, add an explicit "!" rule here and review it first.
+/*
+!/.gitignore
+!/.env.example
+!/.vercelignore
+!/README.md
+!/package.json
+!/package-lock.json
+!/next.config.ts
+!/next-env.d.ts
+!/tsconfig.json
+!/eslint.config.mjs
+!/app/
+!/components/
+!/lib/
+!/public/
+!/scripts/
+!/supabase/
+!/workers/
+!/examples/
+!/artifacts/
+
+# Retired prototype and AI Studio experiment (kept locally, not published)
+/app/studio/
+/components/studio-*
+/components/studio.module.css
+/components/fitcheck-app.tsx
+/components/fitcheck-error-boundary.tsx
+/components/mannequin-illustration.tsx
+/components/legacy-prototype.css
+/lib/studio/
+/lib/models/
+/lib/body-estimate*
+/lib/fit-engine*
+/lib/photo-analysis.ts
+/public/assets/
+/public/models/
+
+# Only the app's own scripts
+/scripts/*
+!/scripts/test-passport-browser.py
+!/scripts/with-pg-fixture.py
+!/scripts/passport-maintenance.mjs
+!/scripts/studio-fixtures/
+
+# Only public docs; no models, research reports or applications
+/artifacts/*
+!/artifacts/partner-fit-api.md
+!/artifacts/fitcheck-hosting-decision.md
+!/artifacts/fitcheck-google-oauth.md
+!/artifacts/fitcheck-design-language.md
+!/artifacts/fitcheck-design-screens-1.png
+!/artifacts/fitcheck-design-screens-2.png
+!/artifacts/fitcheck-shopper-mobile-preview.png
+
+# Supabase CLI state and legacy schema
+/supabase/.temp/
+/supabase/schema.sql
+/supabase/.env*
+
+# Never commit, anywhere
+node_modules/
+.next/
+.vercel/
+.env
+.env.*
+!.env.example
+*.sqlite*
+*.log
+*.pem
+*.key
+__pycache__/
+.DS_Store

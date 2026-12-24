@@ -1,0 +1,14 @@
+# The Vercel build is the full partner application, not private research or the retired AI Studio export.
+research/
+artifacts/
+collect/
+site/
+google-studio/
+.playwright-cli/
+.opencode/
+workers/
+examples/
+supabase/
+.env*
+*.sqlite*
+*.log
