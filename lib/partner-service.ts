@@ -29,6 +29,8 @@ export interface PartnerStorage {
 }
 export type Session = {
   garment?: string;
+  /** Shopper-facing product title supplied by the brand; falls back to productId. */
+  productName?: string;
   id: string;
   productId: string;
   returnUrl: string;
@@ -131,9 +133,9 @@ export function createPartnerApi(options: {
     },
     async context(id: string, token: string) {
       const s=await sessionByScan(id,token);
-      return { product: s.productId, merchant: new URL(s.returnUrl).host, garment: s.garment };
+      return { product: s.productName ?? s.productId, merchant: new URL(s.returnUrl).host, garment: s.garment };
     },
-    async createSession(key: string, input: { productId?: unknown; returnUrl?: unknown; garmentUrl?: unknown }) {
+    async createSession(key: string, input: { productId?: unknown; returnUrl?: unknown; garmentUrl?: unknown; productName?: unknown }) {
       requirePartner(key);
       const productId = productIdCheck(input.productId);
       const returnUrl = returnUrlCheck(input.returnUrl, origins);
@@ -148,6 +150,7 @@ export function createPartnerApi(options: {
         resultExpiresAt: null,
         resultUsed: false,
       };
+      if (input.productName !== undefined) session.productName = displayName(input.productName, 'product name');
       if (input.garmentUrl !== undefined) {
         session.garment = returnUrlCheck(input.garmentUrl, origins);
         if (!session.garment.startsWith('https://')) throw new PartnerError('Garment must use HTTPS.',400);
@@ -208,6 +211,13 @@ function recommendedLabel(productId: string, chart: SizeChart, body: BodyCm): st
 
 function token(): string {
   return randomBytes(32).toString('hex');
+}
+
+/** Plain text shown to shoppers: 1–80 characters, no control characters or markup brackets. */
+export function displayName(value: unknown, what: string): string {
+  const text = typeof value === 'string' ? value.trim() : '';
+  if (!text || text.length > 80 || /[\u0000-\u001f\u007f<>]/.test(text)) throw new PartnerError(`Bad ${what}.`, 400);
+  return text;
 }
 
 function productIdCheck(value: unknown): string {

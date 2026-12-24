@@ -22,7 +22,7 @@ export async function handlePartner(request: Request, api: PartnerApi | PartnerC
     if (request.method === 'POST' && path === '/v1/sessions') {
       const raw = await body(request);
       const record = object(raw);
-      return json(await api.createSession(key, { productId: record.productId, returnUrl: record.returnUrl, garmentUrl: record.garmentUrl }), 201);
+      return json(await api.createSession(key, { productId: record.productId, returnUrl: record.returnUrl, garmentUrl: record.garmentUrl, productName: record.productName }), 201);
     }
     const session = path.match(/^\/v1\/sessions\/([^/]+)\/(measurement|photo|preview)$/);
     if (request.method === 'POST' && session) {

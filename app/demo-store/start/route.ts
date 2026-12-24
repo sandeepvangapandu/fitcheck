@@ -18,7 +18,7 @@ export async function POST(request: Request) {
     const state = randomBytes(32).toString('hex');
     const callback = new URL('/demo-store/return', origin);
     callback.searchParams.set('state', state);
-    const session = await demoCall<{ scanPath?: string }>('POST', '/v1/sessions', { productId: DEMO_PRODUCT.id, returnUrl: callback.href });
+    const session = await demoCall<{ scanPath?: string }>('POST', '/v1/sessions', { productId: DEMO_PRODUCT.id, productName: DEMO_PRODUCT.name, returnUrl: callback.href });
     if (!session.ok || !session.data.scanPath?.startsWith('/s/')) return back('unavailable');
     const secure = origin.startsWith('https:');
     return new Response(null, { status: 303, headers: {

@@ -60,7 +60,7 @@ global.fetch = async (input,init={}) => {
     env = {**os.environ, 'FITCHECK_BROWSER_FIXTURE_IMAGE':fixture, 'FITCHECK_FASHN_KEY':'fixture-not-a-real-key','FITCHECK_RENDER_DAILY_MAX':'20', 'NODE_OPTIONS':f'--require={auth}', 'NEXT_TELEMETRY_DISABLED':'1',
            'FITCHECK_LOGIN_MODE':'google','FITCHECK_DATA_KEY':secrets.token_hex(32),
            'FITCHECK_AUTH_URL':'https://auth-fixture.invalid','FITCHECK_AUTH_PUBLIC_KEY':'fixture',
-           'FITCHECK_ORIGIN':origin,'FITCHECK_BRANDS':json.dumps([{'id':'demo','key':secrets.token_hex(24),'origins':[origin],'weeklyBudget':0},{'id':'first','key':key_a,'origins':['https://first.example'],'weeklyBudget':0},{'id':'shop','key':key,'origins':['https://shop.example'],'weeklyBudget':10}]),
+           'FITCHECK_ORIGIN':origin,'FITCHECK_BRANDS':json.dumps([{'id':'demo','name':'Demo store','key':secrets.token_hex(24),'origins':[origin],'weeklyBudget':0},{'id':'first','key':key_a,'origins':['https://first.example'],'weeklyBudget':0},{'id':'shop','key':key,'origins':['https://shop.example'],'weeklyBudget':10}]),
            'FITCHECK_RENDER_ENABLED':'true','FITCHECK_BILLING_ENABLED':'false','FITCHECK_SIZES_ENABLED':'false'}
     log = open(Path(d)/'next.log','w+')
     proc = subprocess.Popen(['node','node_modules/next/dist/bin/next','start','-H','127.0.0.1','-p',str(port)], cwd=app_root, env=env, stdout=log, stderr=log)
@@ -131,7 +131,7 @@ global.fetch = async (input,init={}) => {
             # Demo partner store on the Fitcheck origin: product page → Fitcheck → saved fit → one-time return.
             import re as _re
             p.goto(origin+'/demo-store');expect(p.get_by_role('heading',name='Cotton straight kurta')).to_be_visible();snap('demo-store')
-            p.get_by_role('button',name='Find my size').click();p.wait_for_url('**/s/**');expect(p.get_by_role('button',name='Measure now')).to_be_enabled()
+            p.get_by_role('button',name='Find my size').click();p.wait_for_url('**/s/**');expect(p.get_by_role('button',name='Measure now')).to_be_enabled();expect(p.get_by_text('Demo store · Cotton straight kurta')).to_be_visible()
             p.get_by_role('button',name='Use my saved fit').click();expect(p.get_by_role('heading',name='Your saved fits')).to_be_visible()
             p.get_by_role('button',name=_re.compile('^Use this fit at')).click();p.wait_for_url('**/demo-store/return**');expect(p.get_by_role('heading',name='Fit received')).to_be_visible();snap('demo-return')
             p.reload();expect(p.get_by_role('heading',name='That result has been used')).to_be_visible()

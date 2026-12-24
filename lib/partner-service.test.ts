@@ -126,6 +126,17 @@ describe('partner API', () => {
     expect((await call(service, 'POST', '/v1/results', KEY, { resultCode: session.scanToken })).status).toBe(410);
   });
 
+  it('shows the brand-supplied product title to the shopper and rejects markup or empty titles', async () => {
+    const { service } = api();
+    const made = await (await call(service, 'POST', '/v1/sessions', KEY, { productId: 'kurta-001', productName: '  Cotton straight kurta ', returnUrl: `${ORIGIN}/kurta` })).json() as { sessionId: string; scanToken: string };
+    expect(await service.context(made.sessionId, made.scanToken)).toMatchObject({ product: 'Cotton straight kurta', merchant: 'shop.example' });
+    for (const productName of ['', '<script>', 'x'.repeat(81), 42]) {
+      expect((await call(service, 'POST', '/v1/sessions', KEY, { productId: 'kurta-001', productName, returnUrl: `${ORIGIN}/kurta` })).status).toBe(400);
+    }
+    const plain = await (await call(service, 'POST', '/v1/sessions', KEY, { productId: 'kurta-001', returnUrl: `${ORIGIN}/kurta` })).json() as { sessionId: string; scanToken: string };
+    expect((await service.context(plain.sessionId, plain.scanToken)).product).toBe('kurta-001');
+  });
+
   it('blocks a return address outside the allowed origin', async () => {
     const { service } = api();
     const rejected = [

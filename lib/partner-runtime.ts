@@ -3,13 +3,13 @@ import { createPartnerApi, PartnerError, type Session } from './partner-service'
 import type { SizeChart } from './partner-fit';
 import { digest, fail, store, type Store } from './passport/store';
 
-export type Brand = { id: string; key: string; origins: string[]; weeklyBudget: number; stripeCustomer?: string };
+export type Brand = { id: string; key: string; origins: string[]; weeklyBudget: number; stripeCustomer?: string; name?: string };
 export function brands(): Brand[] {
   const raw=process.env.FITCHECK_BRANDS;
   const list: Brand[] = raw ? JSON.parse(raw) : [{id:'default',key:process.env.FITCHECK_PARTNER_KEY,origins:(process.env.FITCHECK_RETURN_ORIGINS??'').split(',').map(s=>s.trim()).filter(Boolean),weeklyBudget:0}];
   // HTTPS only. The one exception is the Fitcheck origin itself during loopback development (the demo store).
   const devOrigin=/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(process.env.FITCHECK_ORIGIN??'')&&!process.env.VERCEL?process.env.FITCHECK_ORIGIN:undefined;
-  if (!Array.isArray(list) || !list.length || list.some(b=> !b || !/^[a-zA-Z0-9_-]{1,64}$/.test(b.id) || !/^[\w-]{16,256}$/.test(b.key??'') || !Array.isArray(b.origins) || !b.origins.length || b.origins.some(o=>new URL(o).origin!==o || !(o.startsWith('https://')||o===devOrigin)) || !Number.isSafeInteger(b.weeklyBudget) || b.weeklyBudget<0) || new Set(list.map(b=>b.id)).size!==list.length || new Set(list.map(b=>b.key)).size!==list.length) fail(503,'Partner API is not configured.');
+  if (!Array.isArray(list) || !list.length || list.some(b=> !b || !/^[a-zA-Z0-9_-]{1,64}$/.test(b.id) || !/^[\w-]{16,256}$/.test(b.key??'') || !Array.isArray(b.origins) || !b.origins.length || b.origins.some(o=>new URL(o).origin!==o || !(o.startsWith('https://')||o===devOrigin)) || !Number.isSafeInteger(b.weeklyBudget) || b.weeklyBudget<0 || (b.name!==undefined && (typeof b.name!=='string' || !b.name.trim() || b.name.length>60 || /[\u0000-\u001f\u007f<>]/.test(b.name)))) || new Set(list.map(b=>b.id)).size!==list.length || new Set(list.map(b=>b.key)).size!==list.length) fail(503,'Partner API is not configured.');
   return list;
 }
 export function service(db: Store, b: Brand) {

@@ -36,7 +36,7 @@ export async function passport(request:Request,deps:Dependencies={}):Promise<Res
       const {brand,api}=await forScan(db,raw.sessionId,deps.brands); const details=await api.context(raw.sessionId,raw.scanToken); return {brand,api,details,id:raw.sessionId,token:raw.scanToken};}
     const listing=async()=>({signedIn:!!a,hasEmail:!!a?.email,hasPhone:!!a&&!!(await db.one("SELECT subject FROM identities WHERE account=? AND kind='phone'",a.id)),profiles:a?await profiles(db,a.id):[],remaining:a?Math.max(0,5-await used(db,'account:'+a.meter)):0});
     if(action==='state'){if(!guest) set('guest',secret(),86400);return json(await listing());}
-    if(action==='context'){const s=await scan();return json({merchant:s.details.merchant,product:s.details.product,sponsored:!!s.details.garment&&s.brand.weeklyBudget>0});}
+    if(action==='context'){const s=await scan();return json({merchant:s.brand.name??s.details.merchant,product:s.details.product,sponsored:!!s.details.garment&&s.brand.weeklyBudget>0});}
     if(action==='send'||action==='verify'){
       if(process.env.FITCHECK_LOGIN_MODE==='google') fail(403,'Sign in with Google.');
       const who=contact(raw.contact);const bucket=db.privateIndex('attempts',who.field+who.value);
